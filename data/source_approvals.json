@@ -1,0 +1,52 @@
+{
+  "approved_by": "Project Owner (Explicit Session Directive)",
+  "approved_at_utc": "2026-12-18T02:41:10.570172+00:00",
+  "policy": "Manual approval + exact SHA-256 match required before authoritative DB ingestion.",
+  "sources": {
+    "quran_uthmani_tanzil": {
+      "approval_status": "approved",
+      "title_en": "The Holy Quran (Tanzil Uthmani Script)",
+      "author": "Revelation",
+      "edition": "Tanzil Uthmani v1.1 (verified)",
+      "expected_file_sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8"
+    },
+    "quran_tr_sahih_intl": {
+      "approval_status": "approved",
+      "title_en": "The Quran — Sahih International English Translation",
+      "author": "Sahih International",
+      "edition": "Tanzil Verified en.sahih",
+      "expected_file_sha256": "a1778a1a56695d9b59ae910809ec46d9f4a55f05961de51cd56e6ebcf9040883"
+    },
+    "quran_tr_urdu_jalandhari": {
+      "approval_status": "approved",
+      "title_en": "The Quran — Fateh Muhammad Jalandhari Urdu Translation",
+      "author": "Maulana Fateh Muhammad Jalandhari",
+      "edition": "Tanzil Verified ur.jalandhry",
+      "expected_file_sha256": "c7e982b49b5e6f275559985caaf24f5e0136950f73f50f1a6c6f6a5281617c6a"
+    },
+    "hadith_sahih_bukhari": {
+      "approval_status": "approved",
+      "approved_at_utc": "2026-12-18T04:38:23.247921+00:00",
+      "title_en": "Sahih al-Bukhari",
+      "author": "Imam Muhammad ibn Ismail al-Bukhari",
+      "edition": "fawazahmed0/hadith-api (AR + EN + UR)",
+      "expected_file_sha256": "f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33"
+    },
+    "hadith_sahih_muslim": {
+      "approval_status": "approved",
+      "approved_at_utc": "2026-12-18T04:38:23.247921+00:00",
+      "title_en": "Sahih Muslim",
+      "author": "Imam Muslim ibn al-Hajjaj al-Naysaburi",
+      "edition": "fawazahmed0/hadith-api (AR + EN + UR)",
+      "expected_file_sha256": "2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217"
+    },
+    "tafsir_ibn_kathir": {
+      "approval_status": "approved",
+      "approved_at_utc": "2026-12-18T04:38:23.247921+00:00",
+      "title_en": "Tafsir Ibn Kathir",
+      "author": "Imam Isma'il ibn Umar ibn Kathir",
+      "edition": "spa5k/tafsir_api (AR + EN + UR, 114 Surahs)",
+      "expected_file_sha256": "9ebf59a1555f43607f1a1b34d5332fcf3a219dad9bd51a02d51273bb99231a80"
+    }
+  }
+}

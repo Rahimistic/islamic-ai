@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-18T04:38:23.996890+00:00",
+  "files": {
+    "ara_bukhari": {
+      "filename": "ara-bukhari.json",
+      "bytes": 9409647,
+      "sha256": "f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33"
+    },
+    "eng_bukhari": {
+      "filename": "eng-bukhari.json",
+      "bytes": 4821289,
+      "sha256": "60f8dfcf2cb8bcd2c8e281be68d912ee153e0fc4d02ad317d33c532d3814a04f"
+    },
+    "urd_bukhari": {
+      "filename": "urd-bukhari.json",
+      "bytes": 9584861,
+      "sha256": "e9edbb3119ce1fc8a7422132c263ee76ddf4de3d448152de5868e2ce72d2e449"
+    },
+    "ara_muslim": {
+      "filename": "ara-muslim.json",
+      "bytes": 8329204,
+      "sha256": "2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217"
+    },
+    "eng_muslim": {
+      "filename": "eng-muslim.json",
+      "bytes": 3940216,
+      "sha256": "b5a04a66206b2cfaab18e2439ed2efeb824c6e179627e36a883dc060c03d4960"
+    },
+    "urd_muslim": {
+      "filename": "urd-muslim.json",
+      "bytes": 7301659,
+      "sha256": "f4df8f12a57e0d14b93829aae8885072f7f04b5ca2703f8fa90b99cd7624bdcf"
+    },
+    "ar_tafsir_ibn_kathir": {
+      "filename": "ar-tafsir-ibn-kathir.json",
+      "bytes": 89690986,
+      "sha256": "9ebf59a1555f43607f1a1b34d5332fcf3a219dad9bd51a02d51273bb99231a80"
+    },
+    "en_tafsir_ibn_kathir": {
+      "filename": "en-tafisr-ibn-kathir.json",
+      "bytes": 44479570,
+      "sha256": "536cfbc5801efc9739ffd7b82ec10dc295137e0c81086821331c4003e7f9d526"
+    },
+    "ur_tafsir_ibn_kathir": {
+      "filename": "ur-tafseer-ibn-e-kaseer.json",
+      "bytes": 47977741,
+      "sha256": "f03b2306949cb76e5b599710ba42904fc35c0bdf276c191fe26028c79622e7c3"
+    }
+  },
+  "sources": {
+    "hadith_sahih_bukhari": {
+      "title_ar": "صحيح البخاري",
+      "title_en": "Sahih al-Bukhari",
+      "title_ur": "صحیح بخاری",
+      "author": "Imam Muhammad ibn Ismail al-Bukhari",
+      "category": "hadith",
+      "edition": "fawazahmed0/hadith-api (AR + EN + UR)",
+      "license": "Open Hadith Dataset",
+      "file_sha256": "f887d8724f75fb6e1d5d29342a173af5346ad9b933173c85e6e3cb570063ea33"
+    },
+    "hadith_sahih_muslim": {
+      "title_ar": "صحيح مسلم",
+      "title_en": "Sahih Muslim",
+      "title_ur": "صحیح مسلم",
+      "author": "Imam Muslim ibn al-Hajjaj al-Naysaburi",
+      "category": "hadith",
+      "edition": "fawazahmed0/hadith-api (AR + EN + UR)",
+      "license": "Open Hadith Dataset",
+      "file_sha256": "2cb296f3455ff8a3da9f6a0ca3de75da675788b2fb446ad316df297838e48217"
+    },
+    "tafsir_ibn_kathir": {
+      "title_ar": "تفسير القرآن العظيم — ابن كثير",
+      "title_en": "Tafsir Ibn Kathir",
+      "title_ur": "تفسیر ابن کثیر",
+      "author": "Imam Isma'il ibn Umar ibn Kathir",
+      "category": "tafsir",
+      "edition": "spa5k/tafsir_api (AR + EN + UR, 114 Surahs)",
+      "license": "Open Tafsir Dataset",
+      "file_sha256": "9ebf59a1555f43607f1a1b34d5332fcf3a219dad9bd51a02d51273bb99231a80"
+    }
+  }
+}

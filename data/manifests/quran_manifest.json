@@ -1,0 +1,63 @@
+{
+  "generated_at_utc": "2026-12-18T02:41:11.218880+00:00",
+  "provider": "Tanzil.net (https://tanzil.net)",
+  "surah_count": 114,
+  "ayah_count": 6236,
+  "canonical_uthmani_corpus_sha256": "4e37168e0fb4c270a7e5e9ddc02c7edc2cab4e40e8488f5b20b30e9717ccf7ea",
+  "files": {
+    "quran_uthmani": {
+      "filename": "quran-uthmani.txt",
+      "bytes": 1370878,
+      "sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8"
+    },
+    "quran_simple_clean": {
+      "filename": "quran-simple-clean.txt",
+      "bytes": 781176,
+      "sha256": "228df2a717671aeb9d2ff573002bd28d6b3f973f4bc7153554e3a81663d67610"
+    },
+    "quran_metadata": {
+      "filename": "quran-data.xml",
+      "bytes": 77234,
+      "sha256": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a"
+    },
+    "translation_en_sahih": {
+      "filename": "en.sahih.txt",
+      "bytes": 898049,
+      "sha256": "a1778a1a56695d9b59ae910809ec46d9f4a55f05961de51cd56e6ebcf9040883"
+    },
+    "translation_ur_jalandhari": {
+      "filename": "ur.jalandhry.txt",
+      "bytes": 1450376,
+      "sha256": "c7e982b49b5e6f275559985caaf24f5e0136950f73f50f1a6c6f6a5281617c6a"
+    }
+  },
+  "sources": {
+    "quran_uthmani_tanzil": {
+      "title_ar": "القرآن الكريم (الرسم العثماني — تنزيل)",
+      "title_en": "The Holy Quran (Tanzil Uthmani Script)",
+      "title_ur": "قرآن مجید (رسم عثمانی — تنزیل)",
+      "author": "Revelation",
+      "edition": "Tanzil Uthmani v1.1 (verified)",
+      "license": "CC-BY 3.0 (Tanzil Project)",
+      "file_sha256": "bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8"
+    },
+    "quran_tr_sahih_intl": {
+      "title_ar": "ترجمة معاني القرآن الكريم — صحيح إنترناشونال",
+      "title_en": "The Quran — Sahih International English Translation",
+      "title_ur": "صحیح انٹرنیشنل انگریزی ترجمہ",
+      "author": "Sahih International",
+      "edition": "Tanzil Verified en.sahih",
+      "license": "Tanzil Distribution",
+      "file_sha256": "a1778a1a56695d9b59ae910809ec46d9f4a55f05961de51cd56e6ebcf9040883"
+    },
+    "quran_tr_urdu_jalandhari": {
+      "title_ar": "ترجمة معاني القرآن بالأردية — فتح محمد جالندھری",
+      "title_en": "The Quran — Fateh Muhammad Jalandhari Urdu Translation",
+      "title_ur": "قرآن مجید — ترجمہ مولانا فتح محمد جالندھری",
+      "author": "Maulana Fateh Muhammad Jalandhari",
+      "edition": "Tanzil Verified ur.jalandhry",
+      "license": "Tanzil Distribution",
+      "file_sha256": "c7e982b49b5e6f275559985caaf24f5e0136950f73f50f1a6c6f6a5281617c6a"
+    }
+  }
+}

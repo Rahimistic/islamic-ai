@@ -1,0 +1,23 @@
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large local models, binaries & runtime artifacts (never commit)
+models/
+runtime/
+*.gguf
+*.bin
+*.onnx
+
+# Raw corpora, generated SQLite DBs, FAISS indexes & transient HTML previews
+data/raw/
+data/*.db
+data/*.db-wal
+data/*.db-shm
+indexes/
+output/

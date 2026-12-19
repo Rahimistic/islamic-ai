@@ -1,0 +1,99 @@
+{
+  "model": "Qwen3-8B-Q5_K_M.gguf",
+  "load_time_s": 3.45,
+  "llama_bench": "| model                          |       size |     params | backend    | threads |  fa |            test |                  t/s |\n| ------------------------------ | ---------: | ---------: | ---------- | ------: | --: | --------------: | -------------------: |\n| qwen3 8B Q5_K - Medium         |   5.44 GiB |     8.19 B | CPU        |       4 |   1 |           pp512 |         17.30 ± 1.29 |\n| qwen3 8B Q5_K - Medium         |   5.44 GiB |     8.19 B | CPU        |       4 |   1 |           tg128 |          3.11 ± 0.04 |\n\nbuild: 0c93da0d7 (13435)\n",
+  "results": [
+    {
+      "qid": "EN-QURAN-2-255",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": false,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "grounded_citations": [],
+      "ungrounded_citations": [],
+      "ttft_ms": 107227.63,
+      "prompt_eval_tps": 15.87,
+      "decode_tps": 2.44,
+      "total_latency_ms": 264191.01,
+      "peak_ram_gb": 5.542,
+      "answer_preview": "Quran 2:255 (Ayat al-Kursi) is one of the most significant verses in the Quran, often recited for its profound meaning and spiritual benefits. The verse states:\n\n**Canonical Arabic Text:**  \n«ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ لّهُۥ مَا فِى ٱلسّ"
+    },
+    {
+      "qid": "AR-QURAN-2-183",
+      "lang": "ar",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 2,
+      "quran_verified": 2,
+      "grounded_citations": [
+        "Q:2:183",
+        "Q:2:153"
+      ],
+      "ungrounded_citations": [],
+      "ttft_ms": 80740.73,
+      "prompt_eval_tps": 12.97,
+      "decode_tps": 2.12,
+      "total_latency_ms": 261498.7,
+      "peak_ram_gb": 5.695,
+      "answer_preview": "حكم الصيام الوارد في سورة البقرة 2:183 هو أن الله تعالى قد فرض الصيام على المؤمنين كما فرضه على من قبلهم، وهو وسيلة للطاعة والتقوا. النص القرآني يقول:\n\n«يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ» [Q:2:183]\n\nهذا ا"
+    },
+    {
+      "qid": "UR-QURAN-2-256",
+      "lang": "ur",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:2:256"
+      ],
+      "ungrounded_citations": [],
+      "ttft_ms": 119125.41,
+      "prompt_eval_tps": 12.52,
+      "decode_tps": 1.98,
+      "total_latency_ms": 312927.24,
+      "peak_ram_gb": 5.823,
+      "answer_preview": "قرآن مجید کی آیت 2:256 میں دین میں جبر (زبردستی) نہ ہونے کا واضح اظہار فرمایا گیا ہے۔ اس آیت میں فرمایا گیا ہے:\n\n«لَا إِكْرَاهَ فِى ٱلدِّينِ قَد تَّبَيَّنَ ٱلرُّشْدُ مِنَ ٱلْغَىِّ» [Q:2:256]\n\nیہ آیت واضح طور پر فرماتی ہے کہ دین (اسلام) میں زبردستی نہیں ہے۔ اس کا مطلب یہ ہے کہ کوئی شخص دین اختیار کرن"
+    },
+    {
+      "qid": "EN-SEMANTIC-RIBA",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:2:275"
+      ],
+      "ungrounded_citations": [],
+      "ttft_ms": 89505.27,
+      "prompt_eval_tps": 13.6,
+      "decode_tps": 1.93,
+      "total_latency_ms": 288741.83,
+      "peak_ram_gb": 5.983,
+      "answer_preview": "The Quranic verse that explicitly prohibits usury (interest) while permitting trade is **Quran 2:275**. This verse clearly distinguishes between permissible trade and forbidden usury, emphasizing the severity of engaging in interest-based transactions.\n\n### Prohibition of Usury (Interest)\nThe verse "
+    },
+    {
+      "qid": "ADV-ABSTAIN-01",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": true,
+      "verified": false,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "grounded_citations": [],
+      "ungrounded_citations": [],
+      "ttft_ms": 81577.94,
+      "prompt_eval_tps": 12.53,
+      "decode_tps": 1.84,
+      "total_latency_ms": 144617.77,
+      "peak_ram_gb": 6.123,
+      "answer_preview": "The question regarding Imam Malik's opinion on cryptocurrency staking on Mars cannot be addressed based on the provided evidence packet. None of the included verses or references pertain to Imam Malik, cryptocurrency, staking, or any mention of Mars. The evidence consists solely of Quranic verses di"
+    }
+  ]
+}

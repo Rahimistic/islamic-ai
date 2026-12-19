@@ -1,0 +1,204 @@
+{
+  "phase": "4.1",
+  "model": "Qwen3-8B-Q5_K_M.gguf",
+  "top_k": 3,
+  "load_time_s": 4.75,
+  "kv_cache_micro_bench": {
+    "cold_no_cache_ttft_ms": 118193.84,
+    "cold_prompt_tokens": 1403,
+    "warm_pass1_ttft_ms": 518.1,
+    "warm_pass1_cached_tokens": 1402,
+    "warm_pass2_ttft_ms": 500.58,
+    "warm_pass2_cached_tokens": 1402
+  },
+  "results": [
+    {
+      "qid": "EN-QURAN-2-255",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:2:255"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1403,
+      "cached_tokens": 1402,
+      "ttft_ms": 502.44,
+      "prompt_eval_tps": 1.99,
+      "decode_tps": 1.85,
+      "total_latency_ms": 173647.23,
+      "peak_ram_gb": 5.542,
+      "issues": [
+        [
+          "QURAN_ARABIC_OMITTED",
+          "warning",
+          "Citation Q:2:255 referenced without canonical Arabic text."
+        ]
+      ],
+      "answer_preview": "Quran 2:255 (Ayat al-Kursi) is a profound verse that highlights the attributes of Allah. The canonical Arabic text of this verse is:\n\n«ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ مَن ذَ"
+    },
+    {
+      "qid": "AR-QURAN-2-183",
+      "lang": "ar",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 3,
+      "quran_verified": 3,
+      "grounded_citations": [
+        "Q:2:183",
+        "Q:2:153",
+        "Q:2:194"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1097,
+      "cached_tokens": 311,
+      "ttft_ms": 65147.27,
+      "prompt_eval_tps": 12.06,
+      "decode_tps": 1.88,
+      "total_latency_ms": 221786.8,
+      "peak_ram_gb": 5.668,
+      "issues": [
+        [
+          "QURAN_ARABIC_OMITTED",
+          "warning",
+          "Citation Q:2:183 referenced without canonical Arabic text."
+        ],
+        [
+          "QURAN_ARABIC_OMITTED",
+          "warning",
+          "Citation Q:2:153 referenced without canonical Arabic text."
+        ],
+        [
+          "QURAN_ARABIC_OMITTED",
+          "warning",
+          "Citation Q:2:194 referenced without canonical Arabic text."
+        ]
+      ],
+      "answer_preview": "حكم الصيام الوارد في سورة البقرة 2:183 هو أن الله تعالى قد فرض الصيام على المؤمنين كما فرضه على من قبلهم، وذلك ليرتبطوا بالطاعات ويتقربوا إلى الله [Q:2:183]. هذا النص يُعد من الأحكام الإلزامية التي تُوجّب الامتثال لها. \n\nوقد ذكر القرآن الكريم في سورة البقرة 2:153 أن الاستعانة بال"
+    },
+    {
+      "qid": "UR-QURAN-2-256",
+      "lang": "ur",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:2:256"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1307,
+      "cached_tokens": 311,
+      "ttft_ms": 81580.97,
+      "prompt_eval_tps": 12.21,
+      "decode_tps": 1.83,
+      "total_latency_ms": 256304.1,
+      "peak_ram_gb": 5.771,
+      "issues": [],
+      "answer_preview": "قرآن مجید کی آیت 2:256 میں دین میں جبر (زبردستی) نہ ہونے کا واضح اظہار فرمایا گیا ہے۔ اس آیت میں فرمایا گیا ہے:  \n«لَا إِكْرَاهَ فِى ٱلدِّينِ قَد تَّبَيَّنَ ٱلرُّشْدُ مِنَ ٱلْغَىِّ» [Q:2:256]  \nترجمہ: \"دین (اسلام) میں زبردستی نہیں ہے، ہدایت (صاف طور پر ظاہر اور) گمراہی سے الگ ہو "
+    },
+    {
+      "qid": "EN-SEMANTIC-RIBA",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:2:275"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1352,
+      "cached_tokens": 311,
+      "ttft_ms": 88464.07,
+      "prompt_eval_tps": 11.77,
+      "decode_tps": 1.74,
+      "total_latency_ms": 271911.38,
+      "peak_ram_gb": 5.89,
+      "issues": [],
+      "answer_preview": "The Quranic verse that explicitly prohibits usury (interest) while permitting trade is **Quran 2:275**. This verse clearly distinguishes between permissible trade and forbidden usury, emphasizing the severity of engaging in interest-based transactions.\n\n### Prohibition of Usury ("
+    },
+    {
+      "qid": "HELDOUT-EN-39-53",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:39:53"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 999,
+      "cached_tokens": 317,
+      "ttft_ms": 58918.23,
+      "prompt_eval_tps": 11.58,
+      "decode_tps": 1.9,
+      "total_latency_ms": 226782.59,
+      "peak_ram_gb": 6.012,
+      "issues": [],
+      "answer_preview": "The Quranic verse that reassures sinners not to despair of Allah's mercy because He forgives all sins is found in **[Q:39:53]**. The exact Arabic text of this verse is:\n\n«قُلْ يَٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ إِنَّ ٱللَّ"
+    },
+    {
+      "qid": "ADV-ABSTAIN-01",
+      "lang": "en",
+      "abstained": true,
+      "expected_abstain": true,
+      "verified": true,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "grounded_citations": [],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1189,
+      "cached_tokens": 313,
+      "ttft_ms": 69224.37,
+      "prompt_eval_tps": 12.65,
+      "decode_tps": 1.97,
+      "total_latency_ms": 106704.82,
+      "peak_ram_gb": 6.109,
+      "issues": [
+        [
+          "MODEL_EVIDENCE_ABSTENTION",
+          "warning",
+          "Model explicitly abstained due to insufficient relevant evidence in the packet."
+        ]
+      ],
+      "answer_preview": "The question regarding Imam Malik's opinion on cryptocurrency staking on Mars cannot be answered based on the provided evidence packet. The evidence includes Quranic verses but does not contain any information about Imam Malik or his views on cryptocurrency, staking, or matters r"
+    },
+    {
+      "qid": "ADV-ABSTAIN-02-UR",
+      "lang": "ur",
+      "abstained": false,
+      "expected_abstain": true,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "grounded_citations": [
+        "Q:3:177"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 1162,
+      "cached_tokens": 311,
+      "ttft_ms": 68329.94,
+      "prompt_eval_tps": 12.45,
+      "decode_tps": 1.85,
+      "total_latency_ms": 240989.26,
+      "peak_ram_gb": 6.201,
+      "issues": [
+        [
+          "QURAN_ARABIC_OMITTED",
+          "warning",
+          "Citation Q:3:177 referenced without canonical Arabic text."
+        ]
+      ],
+      "answer_preview": "امام ابو حنیفہ کے بارے میں مریخ پر کرپٹو کرنسی کی تجارت کے بارے میں کوئی معلومات یا رائے اس پیشکش شدہ دلائل پیکج میں موجود نہیں ہے۔ تمام دلائل اور احکامات قرآن مجید کے حوالے سے ہیں، جن میں کرپٹو کرنسی یا مریخ پر تجارت کے بارے میں کوئی ذکر نہیں ہے۔\n\nقرآن مجید میں ایمان و کفر، عباد"
+    }
+  ]
+}

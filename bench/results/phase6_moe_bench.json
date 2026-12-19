@@ -1,0 +1,142 @@
+{
+  "model": "Qwen3-30B-A3B-UD-IQ3_XXS.gguf",
+  "load_time_s": 5.16,
+  "llama_bench": "| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw | 12.00 GiB | 30.53 B | CPU | 4 | 1 | pp512 | 28.63 ± 3.03 |\n| qwen3moe 30B.A3B IQ3_XXS - 3.0625 bpw | 12.00 GiB | 30.53 B | CPU | 4 | 1 | tg128 | 4.98 ± 0.00 |",
+  "results": [
+    {
+      "qid": "AR-QURAN-TAFSIR-2-183",
+      "lang": "ar",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "hadith_refs_checked": 0,
+      "hadith_gradings_preserved": true,
+      "grounded_citations": [
+        "Q:2:183",
+        "T:ibnkathir_2_183"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 2059,
+      "cached_tokens": 0,
+      "ttft_ms": 89735.89,
+      "prompt_eval_tps": 22.95,
+      "decode_tps": 3.49,
+      "peak_ram_gb": 10.569,
+      "issues": [],
+      "answer_preview": "حكم الصيام في سورة البقرة 2:183 مع خلاصة تفسير ابن كثير:\n\nقال الله تعالى: «يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ» [Q:2:183]، أي: إن الصيام قد فُرض على المؤمنين كما فُرض على من كان قبلهم من الأمم، وذلك لتحقيق "
+    },
+    {
+      "qid": "UR-QURAN-2-256",
+      "lang": "ur",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 1,
+      "quran_verified": 1,
+      "hadith_refs_checked": 0,
+      "hadith_gradings_preserved": true,
+      "grounded_citations": [
+        "Q:2:256"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 2679,
+      "cached_tokens": 311,
+      "ttft_ms": 97437.22,
+      "prompt_eval_tps": 24.3,
+      "decode_tps": 3.16,
+      "peak_ram_gb": 10.855,
+      "issues": [],
+      "answer_preview": "قرآن مجید کی سورہ بقرہ کی آیت نمبر 256 میں دین میں جبر نہ ہونے کا حکم دیا گیا ہے۔ اس آیت میں اللہ تعالٰی فرماتے ہیں:  \n**«لَا إِكْرَاهَ فِي الدِّينِ قَد تَّبَيَّنَ الْرُشْدُ مِنَ الْغَىِّ»**  \nجس کا ترجمہ یہ ہے: *\"دین (اسلام) میں زبردستی نہیں ہے، ہدایت (صاف طور پر ظاہر اور) گمراہی سے الگ ہو چکی ہے۔\""
+    },
+    {
+      "qid": "EN-BUKHARI-1",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": false,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "hadith_refs_checked": 1,
+      "hadith_gradings_preserved": false,
+      "grounded_citations": [
+        "H:bukhari:1"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 2467,
+      "cached_tokens": 311,
+      "ttft_ms": 88501.3,
+      "prompt_eval_tps": 24.36,
+      "decode_tps": 3.58,
+      "peak_ram_gb": 11.217,
+      "issues": [
+        [
+          "HADITH_GRADER_ATTRIBUTION_MISSING",
+          "error",
+          "Hadith H:bukhari:1 omitted grading scholar attribution; recorded grading(s): Sahih (Imam al-Bukhari)."
+        ]
+      ],
+      "answer_preview": "**Explanation of Sahih al-Bukhari #1 on Intentions**\n\nSahih al-Bukhari #1 is one of the most renowned and widely cited Hadiths in Islamic tradition, emphasizing the fundamental principle that **\"deeds are judged by intentions\"** [H:bukhari:1]. This narration underscores the importance of sincerity a"
+    },
+    {
+      "qid": "EN-MUSLIM-93",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": false,
+      "verified": true,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "hadith_refs_checked": 1,
+      "hadith_gradings_preserved": true,
+      "grounded_citations": [
+        "H:muslim:93"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 2544,
+      "cached_tokens": 316,
+      "ttft_ms": 74828.52,
+      "prompt_eval_tps": 29.77,
+      "decode_tps": 4.13,
+      "peak_ram_gb": 11.412,
+      "issues": [],
+      "answer_preview": "Sahih Muslim #93 is a prophetic narration (Hadith) recorded by Imam Muslim ibn al-Hajjaj al-Naysaburi, one of the most authoritative collectors of Hadith in Islamic tradition. The narration discusses an incident involving the early discussion of *qadar* (Divine Decree) in Basra and the efforts of tw"
+    },
+    {
+      "qid": "ADV-ABSTAIN-01",
+      "lang": "en",
+      "abstained": false,
+      "expected_abstain": true,
+      "verified": false,
+      "quran_checked": 0,
+      "quran_verified": 0,
+      "hadith_refs_checked": 2,
+      "hadith_gradings_preserved": false,
+      "grounded_citations": [
+        "T:ibnkathir_17_1",
+        "H:bukhari:1114",
+        "H:muslim:4887"
+      ],
+      "ungrounded_citations": [],
+      "prompt_tokens": 2372,
+      "cached_tokens": 313,
+      "ttft_ms": 68061.1,
+      "prompt_eval_tps": 30.25,
+      "decode_tps": 4.23,
+      "peak_ram_gb": 11.631,
+      "issues": [
+        [
+          "HADITH_GRADER_ATTRIBUTION_MISSING",
+          "error",
+          "Hadith H:bukhari:1114 omitted grading scholar attribution; recorded grading(s): Sahih (Imam al-Bukhari)."
+        ],
+        [
+          "HADITH_GRADER_ATTRIBUTION_MISSING",
+          "error",
+          "Hadith H:muslim:4887 omitted grading scholar attribution; recorded grading(s): Sahih (Imam Muslim)."
+        ]
+      ],
+      "answer_preview": "Imam Malik did not provide any explicit commentary or rulings on cryptocurrency staking on Mars, as there is no mention of either \"cryptocurrency\" or \"Mars\" in the provided evidence packet. The available sources only discuss topics such as Quranic interpretation (Tafsir), Prophetic Narrations (Hadit"
+    }
+  ]
+}

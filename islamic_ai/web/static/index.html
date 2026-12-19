@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1210">
+<title>Islamic AI — Verified Offline Research & Quran Reader</title>
+<style>
+  @font-face {
+    font-family: 'AmiriQuranLocal';
+    src: url('/fonts/AmiriQuran-Regular.ttf') format('truetype');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'AmiriLocal';
+    src: url('/fonts/Amiri-Regular.ttf') format('truetype');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'NotoNastaliqLocal';
+    src: url('/fonts/NotoNastaliqUrdu.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  :root {
+    --bg: #0a100f;
+    --bg-elev: #111a18;
+    --card: rgba(19, 30, 27, 0.78);
+    --card-solid: #131e1b;
+    --border: rgba(120, 179, 152, 0.16);
+    --border-strong: rgba(230, 194, 110, 0.35);
+    --text: #eef4f1;
+    --muted: #98aea4;
+    --gold: #e8c670;
+    --gold-soft: rgba(232, 198, 110, 0.14);
+    --emerald: #34d399;
+    --emerald-deep: #0f4c3a;
+    --cyan: #56cfe1;
+    --red: #f07178;
+    --radius: 18px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Ambient luminous aura + gentle geometric background */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 45% at 20% 8%, rgba(16, 112, 82, 0.24), transparent 70%),
+      radial-gradient(50% 40% at 85% 15%, rgba(232, 198, 110, 0.11), transparent 70%),
+      radial-gradient(55% 45% at 50% 95%, rgba(16, 94, 76, 0.16), transparent 70%),
+      linear-gradient(180deg, #090f0e 0%, #0b1311 50%, #090e0d 100%);
+  }
+
+  .geo-orbit {
+    position: fixed;
+    top: -160px;
+    left: 50%;
+    width: 680px;
+    height: 680px;
+    transform: translateX(-50%);
+    z-index: -1;
+    opacity: 0.06;
+    pointer-events: none;
+    animation: slowSpin 90s linear infinite;
+  }
+  @keyframes slowSpin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  /* Opening curtain reveal */
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #11231e 0%, #080d0c 72%);
+    transition: opacity 0.8s var(--ease), visibility 0.8s var(--ease);
+  }
+  .splash-overlay.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-bismillah {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: clamp(2rem, 6vw, 3.6rem);
+    color: var(--gold);
+    text-shadow: 0 0 36px rgba(232, 198, 110, 0.35);
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    animation: splashReveal 1.1s var(--ease) 0.1s forwards;
+    padding: 0 18px;
+    text-align: center;
+  }
+  .splash-sub {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateY(10px);
+    animation: splashReveal 0.9s var(--ease) 0.55s forwards;
+  }
+  @keyframes splashReveal {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Layout */
+  .shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px 120px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  }
+  .shell.ready { opacity: 1; transform: translateY(0); }
+
+  /* Sticky glass top bar */
+  .topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(13, 21, 19, 0.72);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-size: 0.98rem;
+  }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1b6b52, #0d3a2c);
+    border: 1px solid rgba(232, 198, 110, 0.45);
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-family: 'AmiriLocal', serif;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 16px rgba(52, 211, 153, 0.16);
+  }
+  .brand small {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  /* Sliding tab pill */
+  .tabs {
+    position: relative;
+    display: flex;
+    background: rgba(8, 14, 12, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab-btn {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: color 0.3s var(--ease);
+    white-space: nowrap;
+  }
+  .tab-btn.active { color: #07130f; }
+  .tab-pill {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #e8c670, #5fd3a4);
+    transition: transform 0.38s var(--ease), width 0.38s var(--ease);
+    box-shadow: 0 4px 14px rgba(52, 211, 153, 0.25);
+  }
+
+  .status-dot {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #96e6c5;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(16, 76, 56, 0.45);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+  }
+  @media (min-width: 720px) { .status-dot { display: inline-flex; } }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.85); }
+  }
+
+  /* Views */
+  .view { display: none; animation: viewIn 0.45s var(--ease); }
+  .view.active { display: block; }
+  @keyframes viewIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Hero section (Gemini style) */
+  .hero {
+    text-align: center;
+    padding: 46px 12px 26px;
+  }
+  .hero-bismillah {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: clamp(1.8rem, 4.8vw, 2.8rem);
+    color: var(--gold);
+    margin-bottom: 10px;
+    line-height: 1.9;
+    text-shadow: 0 0 28px rgba(232, 198, 110, 0.22);
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 4.2vw, 2.45rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #f7fbf8 20%, #a7e8ca 62%, #e8c670 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    margin: 10px auto 0;
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Prompt chips */
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 26px auto 0;
+    max-width: 820px;
+  }
+  .chip {
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px 15px;
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), background 0.28s var(--ease);
+    backdrop-filter: blur(12px);
+  }
+  .chip:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    background: rgba(27, 44, 39, 0.9);
+  }
+  .chip .chip-tag {
+    display: inline-block;
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .chip .chip-q {
+    display: block;
+    font-size: 0.87rem;
+    color: #dbe8e2;
+  }
+  .chip.rtl .chip-q {
+    font-family: 'NotoNastaliqLocal', 'AmiriLocal', serif;
+    text-align: right;
+    font-size: 1rem;
+    line-height: 2;
+  }
+
+  /* Conversation messages */
+  .thread {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-top: 22px;
+  }
+  .msg-user {
+    align-self: flex-end;
+    max-width: min(86%, 640px);
+    background: linear-gradient(135deg, rgba(24, 78, 59, 0.85), rgba(16, 52, 40, 0.85));
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 17px;
+    font-size: 0.96rem;
+    animation: riseIn 0.38s var(--ease);
+  }
+  .msg-user.rtl {
+    font-family: 'NotoNastaliqLocal', 'AmiriLocal', serif;
+    text-align: right;
+    font-size: 1.15rem;
+    line-height: 2.1;
+  }
+
+  .msg-ai {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: riseIn 0.45s var(--ease);
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stage-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    font-size: 0.82rem;
+    color: #b7ded0;
+    background: rgba(16, 36, 30, 0.82);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(52, 211, 153, 0.25);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Source cards (quran.com feel) */
+  .source-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    backdrop-filter: blur(14px);
+    animation: cardSlide 0.55s var(--ease) both;
+    transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .source-card.highlight {
+    box-shadow: 0 0 0 2px var(--gold), 0 12px 36px rgba(232, 198, 110, 0.25);
+    transform: scale(1.01);
+  }
+  @keyframes cardSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-quran { border-left-color: var(--gold); }
+  .card-hadith { border-left-color: var(--emerald); }
+  .card-tafsir { border-left-color: var(--cyan); }
+  .card-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .card-kind {
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .card-quran .card-kind { color: var(--gold); }
+  .card-hadith .card-kind { color: var(--emerald); }
+  .card-tafsir .card-kind { color: var(--cyan); }
+  .card-ref { font-size: 0.86rem; font-weight: 600; color: #e6efe9; }
+
+  .grade-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #96f0c5;
+    background: rgba(16, 82, 58, 0.55);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-bottom: 10px;
+  }
+
+  .arabic-quran {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: clamp(1.65rem, 4.2vw, 2.25rem);
+    line-height: 2.35;
+    text-align: right;
+    color: #fffcf2;
+    background: rgba(8, 14, 12, 0.52);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 8px 0 14px;
+    border: 1px solid rgba(232, 198, 110, 0.12);
+  }
+  .arabic-hadith {
+    font-family: 'AmiriLocal', serif;
+    font-size: clamp(1.3rem, 3.2vw, 1.62rem);
+    line-height: 2.1;
+    text-align: right;
+    color: #f3f7f5;
+    background: rgba(8, 14, 12, 0.45);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin: 8px 0 12px;
+  }
+  .tr-en { font-size: 0.96rem; color: #dce8e2; }
+  .tr-ur {
+    font-family: 'NotoNastaliqLocal', 'AmiriLocal', serif;
+    font-size: clamp(1.08rem, 2.8vw, 1.28rem);
+    line-height: 2.3;
+    text-align: right;
+    color: #e7f0ec;
+    margin-top: 8px;
+  }
+  .attr { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+  /* AI Answer Card */
+  .answer-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    backdrop-filter: blur(14px);
+  }
+  .verify-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 11px; border-radius: 999px; margin-bottom: 12px;
+  }
+  .verify-ok { background: #14532d; color: #ecfdf5; border: 1px solid #34d399; }
+  .verify-abstain { background: #6b430e; color: #fef3c7; border: 1px solid #f59e0b; }
+  .verify-blocked { background: #7f1d1d; color: #fee2e2; border: 1px solid #f87171; }
+  .verify-stream { background: #123440; color: #a5f3fc; border: 1px solid #56cfe1; }
+
+  .answer-body { font-size: 0.96rem; color: #e9f2ee; }
+  .answer-body.rtl {
+    font-family: 'NotoNastaliqLocal', 'AmiriLocal', serif;
+    font-size: 1.2rem;
+    line-height: 2.25;
+    text-align: right;
+  }
+  .answer-body p { margin: 0 0 10px; }
+  .answer-body p:last-child { margin-bottom: 0; }
+  .cite-chip {
+    display: inline-block;
+    border: 0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.75em;
+    padding: 1px 7px;
+    margin: 0 1px;
+    border-radius: 6px;
+    background: rgba(86, 207, 225, 0.14);
+    color: #8ee3f0;
+    border: 1px solid rgba(86, 207, 225, 0.32);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .cite-chip:hover {
+    background: rgba(232, 198, 110, 0.22);
+    color: var(--gold);
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: var(--gold);
+    border-radius: 2px;
+    vertical-align: -2px;
+    margin-left: 3px;
+    animation: blink 0.9s steps(2, start) infinite;
+  }
+  @keyframes blink { to { opacity: 0; } }
+
+  .telemetry {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 14px; padding-top: 11px;
+    border-top: 1px solid var(--border);
+    font-size: 0.76rem; color: var(--muted);
+  }
+
+  /* Bottom floating Gemini-style input dock */
+  .dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(10, 16, 15, 0) 0%, rgba(10, 16, 15, 0.92) 45%, rgba(10, 16, 15, 0.98) 100%);
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .dock.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
+  .dock-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 18px;
+    border-radius: 26px;
+    background: rgba(20, 31, 28, 0.92);
+    border: 1px solid rgba(120, 179, 152, 0.28);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(18px);
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .dock-inner:focus-within {
+    border-color: rgba(232, 198, 110, 0.6);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(232, 198, 110, 0.12);
+  }
+  .dock input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.98rem;
+    outline: none;
+    padding: 6px 0;
+    min-width: 0;
+  }
+  .dock input::placeholder { color: #7f968b; }
+  .send-btn {
+    border: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #e8c670, #34d399);
+    color: #07140f;
+    font-weight: 800;
+    font-size: 1.05rem;
+    transition: transform 0.22s var(--ease), opacity 0.22s var(--ease);
+    flex-shrink: 0;
+  }
+  .send-btn:hover { transform: scale(1.06); }
+  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* Library tab (quran.com style) */
+  .lib-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 22px 0 18px;
+  }
+  .lib-search {
+    flex: 1;
+    min-width: 210px;
+    display: flex;
+    gap: 8px;
+  }
+  .lib-search input {
+    flex: 1;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 11px 15px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .lib-search input:focus { border-color: var(--gold); }
+  .btn {
+    border: 1px solid var(--border);
+    background: rgba(24, 68, 53, 0.72);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--gold); }
+
+  .surah-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .surah-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+  }
+  .surah-tile:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+    background: rgba(24, 42, 37, 0.92);
+  }
+  .surah-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-weight: 700; font-size: 0.86rem;
+    border: 1px solid rgba(232, 198, 110, 0.28);
+    flex-shrink: 0;
+  }
+  .surah-meta { flex: 1; min-width: 0; }
+  .surah-en { font-weight: 600; font-size: 0.94rem; }
+  .surah-sub { font-size: 0.74rem; color: var(--muted); }
+  .surah-ar {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: 1.35rem;
+    color: var(--gold);
+  }
+
+  .surah-reader-head {
+    text-align: center;
+    padding: 20px 14px 26px;
+    margin-bottom: 18px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(16, 62, 47, 0.55), rgba(19, 30, 27, 0.85));
+    border: 1px solid var(--border-strong);
+  }
+  .surah-reader-head .ar-title {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: 2.3rem;
+    color: var(--gold);
+    line-height: 1.9;
+  }
+  .tafsir-drawer {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(12, 27, 32, 0.75);
+    border: 1px solid rgba(86, 207, 225, 0.25);
+    animation: riseIn 0.35s var(--ease);
+  }
+  .tafsir-toggle {
+    margin-top: 10px;
+    border: 1px solid rgba(86, 207, 225, 0.3);
+    background: rgba(18, 44, 52, 0.45);
+    color: #9be4f0;
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .tafsir-toggle:hover { border-color: var(--cyan); }
+  .sources-toggle {
+    align-self: flex-start;
+    border: 1px solid var(--border);
+    background: rgba(16, 36, 30, 0.55);
+    color: #b7ded0;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .sources-toggle:hover { border-color: var(--gold); color: var(--gold); }
+  .sources-drawer { display: none; flex-direction: column; gap: 12px; }
+  .sources-drawer.open { display: flex; }
+  .empty-note { text-align: center; color: var(--muted); padding: 28px 12px; }
+
+  /* Quranly-inspired daily habit & reflection UI */
+  .quranly-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 22px auto 0;
+    max-width: 820px;
+  }
+  @media (min-width: 680px) {
+    .quranly-strip { grid-template-columns: 1.05fr 1fr; }
+  }
+  .habit-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(135deg, rgba(16, 56, 44, 0.72), rgba(16, 26, 23, 0.85));
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    backdrop-filter: blur(14px);
+    transition: border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .habit-card.goal-met {
+    border-color: rgba(232, 198, 110, 0.65);
+    box-shadow: 0 0 28px rgba(232, 198, 110, 0.16);
+  }
+  .ring-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); width: 72px; height: 72px; }
+  .ring-bg { fill: none; stroke: rgba(152, 174, 164, 0.18); stroke-width: 6.5; }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 6.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.7s var(--ease);
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--gold);
+  }
+  .habit-info { flex: 1; min-width: 0; }
+  .habit-title { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--emerald); font-weight: 700; }
+  .habit-count { font-size: 1.08rem; font-weight: 700; margin-top: 2px; }
+  .habit-sub { font-size: 0.78rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .goal-select {
+    background: rgba(8, 14, 12, 0.65);
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 0.74rem;
+    cursor: pointer;
+  }
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(232, 198, 110, 0.14);
+    color: var(--gold);
+    border: 1px solid rgba(232, 198, 110, 0.32);
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-weight: 600;
+    font-size: 0.73rem;
+  }
+  .continue-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    cursor: pointer;
+    color: var(--text);
+    transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .continue-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .continue-title { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .continue-main { font-size: 1.05rem; font-weight: 700; margin-top: 3px; }
+  .continue-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .daily-card {
+    margin: 14px auto 0;
+    max-width: 820px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    text-align: left;
+    backdrop-filter: blur(14px);
+    animation: cardSlide 0.6s var(--ease) both;
+  }
+  .daily-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .daily-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+  .ayah-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .act-btn {
+    border: 1px solid var(--border);
+    background: rgba(16, 36, 30, 0.55);
+    color: #cfe0d8;
+    border-radius: 9px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .act-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .act-btn.done { background: rgba(20, 83, 45, 0.85); border-color: var(--emerald); color: #d1fae5; }
+  .act-btn.saved { background: rgba(113, 63, 18, 0.75); border-color: var(--gold); color: #fef3c7; }
+
+  /* Quranly Home Dashboard: Weekly pills + quick-jump + Focus Reader modal */
+  .week-pills {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 18px auto 0;
+    max-width: 820px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .day-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 0.78rem; font-weight: 700;
+    color: var(--muted);
+    border: 1.5px solid rgba(152, 174, 164, 0.25);
+    transition: all 0.3s var(--ease);
+  }
+  .day-dot.done {
+    background: rgba(20, 83, 45, 0.85);
+    border-color: var(--emerald);
+    color: #d1fae5;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+  }
+  .day-dot.today {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(232, 198, 110, 0.14);
+  }
+
+  .read-quran-btn {
+    margin-top: 12px;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #07130f;
+    background: linear-gradient(135deg, #e8c670, #34d399);
+    box-shadow: 0 8px 24px rgba(52, 211, 153, 0.22);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .read-quran-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(232, 198, 110, 0.3); }
+
+  .quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px auto 0;
+    max-width: 820px;
+  }
+  .qpill {
+    border: 1px solid rgba(232, 198, 110, 0.25);
+    background: rgba(19, 32, 28, 0.78);
+    color: #e6efe9;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s var(--ease);
+  }
+  .qpill:hover { border-color: var(--gold); background: rgba(232, 198, 110, 0.16); color: var(--gold); transform: translateY(-1px); }
+
+  /* Full-Screen One-Verse-At-A-Time Focus Reader (Quranly!) */
+  .focus-reader {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(70% 55% at 50% 8%, rgba(28, 92, 68, 0.45), transparent 72%),
+                linear-gradient(180deg, #0b1613 0%, #070b0a 100%);
+    padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+    transition: opacity 0.38s var(--ease), transform 0.38s var(--ease), visibility 0.38s var(--ease);
+  }
+  .focus-reader.open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  .fr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .fr-circle-btn {
+    width: 42px; height: 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(152, 174, 164, 0.35);
+    background: rgba(16, 28, 24, 0.72);
+    color: var(--text);
+    font-size: 1.05rem;
+    cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .fr-session-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(152, 174, 164, 0.3);
+    background: rgba(12, 22, 19, 0.75);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .fr-progress-wrap {
+    max-width: 720px;
+    width: 100%;
+    margin: 14px auto 0;
+  }
+  .fr-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(152, 174, 164, 0.2);
+    overflow: hidden;
+  }
+  .fr-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #34d399, #e8c670);
+    transition: width 0.5s var(--ease);
+  }
+  .fr-bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #cde0d7;
+    font-weight: 600;
+    margin-top: 7px;
+  }
+
+  .fr-stage {
+    flex: 1;
+    max-width: 720px;
+    width: 100%;
+    margin: 14px auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 4px 0;
+  }
+  .fr-verse-card {
+    background: rgba(6, 10, 9, 0.86);
+    border: 1px solid rgba(232, 198, 110, 0.22);
+    border-radius: 22px;
+    padding: 20px 22px 18px;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.45);
+    transition: transform 0.28s var(--ease), opacity 0.28s var(--ease);
+  }
+  .fr-verse-card.slide-out { opacity: 0; transform: translateX(-24px); }
+  .fr-verse-card.slide-out-rev { opacity: 0; transform: translateX(24px); }
+  .fr-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .fr-surah-info { text-align: center; flex: 1; }
+  .fr-surah-name { font-weight: 700; font-size: 1.05rem; }
+  .fr-surah-sub { font-size: 0.78rem; color: var(--muted); }
+  .fr-icon-btn {
+    border: 0;
+    background: transparent;
+    color: #cfe0d8;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .fr-icon-btn:hover { transform: scale(1.15); }
+  .fr-icon-btn.fav { color: #fb7185; }
+  .fr-icon-btn.bm { color: var(--gold); }
+  .fr-arabic {
+    font-family: 'AmiriQuranLocal', 'AmiriLocal', serif;
+    font-size: clamp(1.9rem, 5.8vw, 2.75rem);
+    line-height: 2.35;
+    text-align: center;
+    color: #fffcf3;
+    padding: 12px 6px 18px;
+  }
+  .fr-card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid rgba(152, 174, 164, 0.14);
+    gap: 8px;
+  }
+  .fr-tr-wrap {
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fr-tr-en { font-size: 1.08rem; line-height: 1.65; color: #ebf2ee; }
+  .fr-tr-ur {
+    font-family: 'NotoNastaliqLocal', 'AmiriLocal', serif;
+    font-size: clamp(1.18rem, 3.2vw, 1.4rem);
+    line-height: 2.35;
+    text-align: right;
+    color: #dbe8e2;
+  }
+
+  .fr-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+    gap: 10px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .fr-nav-btn {
+    border-radius: 16px;
+    padding: 14px 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid rgba(152, 174, 164, 0.35);
+    background: rgba(14, 24, 21, 0.85);
+    color: var(--text);
+    transition: transform 0.18s var(--ease), background 0.2s var(--ease);
+  }
+  .fr-nav-btn:active { transform: scale(0.97); }
+  .fr-nav-next {
+    background: #ffffff;
+    color: #0b1411;
+    border-color: #ffffff;
+  }
+
+  /* Alhamdulillah Streak Celebration Overlay */
+  .celebrate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at center, rgba(24, 98, 72, 0.94) 0%, rgba(7, 11, 10, 0.98) 70%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s var(--ease), visibility 0.45s var(--ease);
+  }
+  .celebrate-overlay.open { opacity: 1; visibility: visible; }
+  .cel-icon {
+    font-size: 4rem;
+    filter: drop-shadow(0 0 28px rgba(232, 198, 110, 0.55));
+    animation: splashReveal 0.8s var(--ease) both;
+  }
+  .cel-title {
+    font-size: 2.35rem;
+    font-weight: 800;
+    margin: 12px 0 6px;
+    color: var(--gold);
+  }
+  .cel-sub { color: #d7e8df; max-width: 340px; font-size: 1rem; margin-bottom: 22px; }
+  .cel-btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 44px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #e8c670, #34d399);
+    color: #07130f;
+  }
+</style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <svg class="geo-orbit" viewBox="0 0 200 200" fill="none" stroke="#e8c670" stroke-width="0.6">
+    <polygon points="100,8 122,78 192,100 122,122 100,192 78,122 8,100 78,78"/>
+    <polygon points="100,8 122,78 192,100 122,122 100,192 78,122 8,100 78,78" transform="rotate(45 100 100)"/>
+    <circle cx="100" cy="100" r="64"/>
+    <circle cx="100" cy="100" r="42"/>
+  </svg>
+
+  <!-- Opening animation splash -->
+  <div class="splash-overlay" id="splash">
+    <div class="splash-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+    <div class="splash-sub">Islamic AI · Verified Offline Library</div>
+  </div>
+
+  <div class="shell" id="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">ق</div>
+        <div>
+          Islamic AI
+          <small id="modelLabel">Loading offline status...</small>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <div class="tab-pill" id="tabPill"></div>
+        <button class="tab-btn active" data-tab="ask">Ask AI</button>
+        <button class="tab-btn" data-tab="library">Quran & Hadith</button>
+      </div>
+
+      <div class="status-dot">
+        <span class="dot"></span>
+        <span>100% Offline</span>
+      </div>
+    </header>
+
+    <!-- ASK AI VIEW (Gemini style) -->
+    <main class="view active" id="view-ask">
+      <section class="hero" id="hero">
+        <div class="hero-bismillah">ٱلسَّلَامُ عَلَيْكُمْ</div>
+        <h1>Ask with Verified Evidence</h1>
+        <p>Every verse and Hadith comes directly from your offline SHA-256-verified Quran, Sahih al-Bukhari, Sahih Muslim &amp; Tafsir Ibn Kathir library.</p>
+
+        <!-- Weekly streak pills (Quranly style) -->
+        <div class="week-pills" id="weekPills"></div>
+
+        <!-- Quranly-inspired Daily Reading Goal + Continue Reading -->
+        <div class="quranly-strip">
+          <div class="habit-card" id="habitCard">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 72 72">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399"/>
+                    <stop offset="100%" stop-color="#e8c670"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="36" cy="36" r="29"/>
+                <circle class="ring-fg" id="ringFg" cx="36" cy="36" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/>
+              </svg>
+              <div class="ring-label" id="ringPct">0%</div>
+            </div>
+            <div class="habit-info">
+              <div class="habit-title">Daily Quran Goal</div>
+              <div class="habit-count" id="habitCount">0 / 10 ayahs today</div>
+              <div class="habit-sub">
+                <span class="streak-pill" id="streakPill">🌙 0 day streak</span>
+                <label>Goal:
+                  <select class="goal-select" id="goalSelect">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="30">30</option>
+                  </select>
+                </label>
+              </div>
+              <button class="read-quran-btn" id="readQuranFocusBtn" type="button">Read Quran (Focus Mode)</button>
+            </div>
+          </div>
+
+          <button class="continue-card" id="continueCard" type="button">
+            <div class="continue-title">Continue Reading</div>
+            <div class="continue-main" id="continueMain">Surah Al-Faatiha · 1:1</div>
+            <div class="continue-sub" id="continueSub">Tap to jump right into One-Verse-At-A-Time reading</div>
+          </button>
+        </div>
+
+        <!-- Quick-jump beloved Surahs/Verses (Quranly style) -->
+        <div class="quick-pills">
+          <button class="qpill" type="button" onclick="openFocusReader(67, 1)">Al-Mulk</button>
+          <button class="qpill" type="button" onclick="openFocusReader(55, 1)">Ar-Rahman</button>
+          <button class="qpill" type="button" onclick="openFocusReader(2, 255)">Ayat al-Kursi</button>
+          <button class="qpill" type="button" onclick="openFocusReader(36, 1)">Ya-Sin</button>
+          <button class="qpill" type="button" onclick="openFocusReader(18, 1)">Al-Kahf</button>
+          <button class="qpill" type="button" onclick="openFocusReader(56, 1)">Al-Waqi'ah</button>
+          <button class="qpill" type="button" onclick="openFocusReader(32, 1)">As-Sajdah</button>
+        </div>
+
+        <!-- Daily Ayah Card (Quranly inspiration) -->
+        <div class="daily-card" id="dailyCard" style="display:none;"></div>
+
+        <div class="chips">
+          <button class="chip" data-q="What does Quran 2:255 (Ayat al-Kursi) teach about Allah's attributes?">
+            <span class="chip-tag">Quran + Tafsir</span>
+            <span class="chip-q">What does Ayat al-Kursi (2:255) teach about Allah?</span>
+          </button>
+          <button class="chip" data-q="Explain Sahih al-Bukhari #1 and include its authenticity grading.">
+            <span class="chip-tag">Hadith · Sahih</span>
+            <span class="chip-q">Explain Sahih al-Bukhari #1 on intentions</span>
+          </button>
+          <button class="chip rtl" data-q="قرآن مجید 2:256 میں دین میں جبر نہ ہونے کے بارے میں کیا فرمایا گیا ہے؟">
+            <span class="chip-tag">Urdu · اردو</span>
+            <span class="chip-q">قرآن 2:256 میں دین میں جبر نہ ہونے کا کیا حکم ہے؟</span>
+          </button>
+          <button class="chip" data-q="Which verse reassures sinners not to lose hope because Allah forgives all sins?">
+            <span class="chip-tag">Semantic Search</span>
+            <span class="chip-q">Which verse tells sinners not to despair of mercy?</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="thread" id="thread"></section>
+    </main>
+
+    <!-- LIBRARY VIEW (quran.com style instant lookup) -->
+    <main class="view" id="view-library">
+      <div class="lib-toolbar">
+        <form class="lib-search" id="libSearchForm">
+          <input id="libSearchInput" placeholder="Jump to 2:255, bukhari 1, muslim 93, or search keywords..." />
+          <button class="btn" type="submit">Lookup</button>
+        </form>
+        <button class="btn" id="showBookmarksBtn" type="button">★ Bookmarks (<span id="bmCount">0</span>)</button>
+        <button class="btn" id="backToSurahs" style="display:none;">All 114 Surahs</button>
+      </div>
+      <div id="libContent"></div>
+    </main>
+  </div>
+
+  <!-- Full-Screen One-Verse-At-A-Time Quranly Focus Reader -->
+  <div class="focus-reader" id="focusReader" aria-hidden="true">
+    <div class="fr-top">
+      <button class="fr-circle-btn" id="frCloseBtn" type="button" aria-label="Close">←</button>
+      <div class="fr-session-pill">
+        <span id="frVersesCount">0 verses</span>
+        <span style="color:var(--muted)">|</span>
+        <span id="frTimer">00m : 00s</span>
+      </div>
+      <button class="fr-circle-btn" id="frLangToggle" type="button" title="Toggle English / Urdu / Both">EN</button>
+    </div>
+
+    <div class="fr-progress-wrap">
+      <div class="fr-bar"><div class="fr-bar-fill" id="frBarFill"></div></div>
+      <div class="fr-bar-meta">
+        <span id="frGoalLeft">0/10</span>
+        <span id="frJuzMeta">Juz 1</span>
+        <span id="frPct">0%</span>
+      </div>
+    </div>
+
+    <div class="fr-stage">
+      <div class="fr-verse-card" id="frCard">
+        <div class="fr-card-top">
+          <button class="fr-icon-btn" id="frFavBtn" type="button" title="Favourite">♡</button>
+          <div class="fr-surah-info">
+            <div class="fr-surah-name" id="frSurahName">1. Al-Faatiha</div>
+            <div class="fr-surah-sub" id="frSurahSub">1/7 · 6 Verses left</div>
+          </div>
+          <button class="fr-icon-btn" id="frBmBtn" type="button" title="Bookmark">☆</button>
+        </div>
+        <div class="fr-arabic" id="frArabic" dir="rtl"></div>
+        <div class="fr-card-bottom">
+          <button class="act-btn" id="frAskBtn" type="button">Ask AI</button>
+          <button class="act-btn" id="frTafsirBtn" type="button">Read Tafsir</button>
+        </div>
+        <div id="frTafsirSlot"></div>
+      </div>
+
+      <div class="fr-tr-wrap">
+        <div class="fr-tr-en" id="frTrEn"></div>
+        <div class="fr-tr-ur" id="frTrUr" dir="rtl"></div>
+      </div>
+    </div>
+
+    <div class="fr-bottom">
+      <button class="fr-nav-btn" id="frPrevBtn" type="button">←</button>
+      <button class="fr-nav-btn" id="frDoneBtn" type="button">I'm Done</button>
+      <button class="fr-nav-btn fr-nav-next" id="frNextBtn" type="button">→</button>
+    </div>
+  </div>
+
+  <!-- Alhamdulillah Celebration Screen -->
+  <div class="celebrate-overlay" id="celebrateOverlay">
+    <div class="cel-icon">📖</div>
+    <div class="cel-title" id="celTitle">Day 1</div>
+    <div class="cel-sub" id="celSub">Congratulations! Your daily Quran goal is complete.</div>
+    <button class="cel-btn" id="celCloseBtn" type="button">Alhamdulillah</button>
+  </div>
+
+  <!-- Floating Ask bar -->
+  <div class="dock" id="dock">
+    <form class="dock-inner" id="askForm">
+      <input id="askInput" autocomplete="off" placeholder="Ask in English, العربية, or اردو..." />
+      <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">↑</button>
+    </form>
+  </div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = (s='') => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isRTL = (s='') => (s.match(/[\u0600-\u06FF]/g)||[]).length > (s.match(/[A-Za-z]/g)||[]).length;
+
+// Opening splash choreography
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    $('#splash').classList.add('hide');
+    $('#shell').classList.add('ready');
+    updateTabPill();
+  }, 1550);
+  loadStatus();
+  renderHabitUI();
+  loadDaily();
+});
+
+// =========================================================================
+// Quranly-inspired Private Local Habit Tracker (stored in browser localStorage)
+// =========================================================================
+const STORE_KEY = 'islamic_ai_quranly_v1';
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function loadHabit() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    return {
+      goal: raw.goal || 10,
+      streak: raw.streak || 0,
+      lastGoalDate: raw.lastGoalDate || '',
+      dailyReads: raw.dailyReads || {},
+      bookmarks: raw.bookmarks || [],
+      favourites: raw.favourites || [],
+      goalDates: raw.goalDates || [],
+      lastRead: raw.lastRead || { surah_no: 1, ayah_no: 1, name_en: 'Al-Faatiha' },
+    };
+  } catch {
+    return { goal: 10, streak: 0, lastGoalDate: '', dailyReads: {}, bookmarks: [], favourites: [], goalDates: [], lastRead: { surah_no: 1, ayah_no: 1, name_en: 'Al-Faatiha' } };
+  }
+}
+function saveHabit(h) { localStorage.setItem(STORE_KEY, JSON.stringify(h)); }
+
+function renderWeekPills(h) {
+  const letters = ['M','T','W','T','F','S','S'];
+  const now = new Date();
+  const mondayOffset = (now.getDay() + 6) % 7; // Mon=0 .. Sun=6
+  const goalSet = new Set(h.goalDates || []);
+  const html = letters.map((l, idx) => {
+    const d = new Date(now);
+    d.setDate(now.getDate() - mondayOffset + idx);
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const cls = goalSet.has(ds) ? 'day-dot done' : (idx === mondayOffset ? 'day-dot today' : 'day-dot');
+    return `<div class="${cls}" title="${ds}">${l}</div>`;
+  }).join('');
+  $('#weekPills').innerHTML = html;
+}
+
+function renderHabitUI() {
+  const h = loadHabit();
+  const t = todayStr();
+  const readToday = (h.dailyReads[t] || []).length;
+  const pct = Math.min(100, Math.round((readToday / Math.max(h.goal, 1)) * 100));
+  const circ = 182.2;
+  $('#ringFg').style.strokeDashoffset = String(circ * (1 - pct / 100));
+  $('#ringPct').textContent = `${pct}%`;
+  $('#habitCount').textContent = `${readToday} / ${h.goal} ayahs today`;
+  $('#habitCard').classList.toggle('goal-met', readToday >= h.goal);
+  $('#streakPill').textContent = `🌙 ${h.streak} day streak`;
+  $('#goalSelect').value = String(h.goal);
+  $('#bmCount').textContent = String(h.bookmarks.length);
+  $('#continueMain').textContent = `Surah ${h.lastRead.name_en} · ${h.lastRead.surah_no}:${h.lastRead.ayah_no}`;
+  renderWeekPills(h);
+}
+
+function markAyahReadInternal(s, a, nameEn) {
+  const h = loadHabit();
+  const t = todayStr();
+  const key = `${s}:${a}`;
+  const list = h.dailyReads[t] || [];
+  let hitGoalNow = false;
+  if (!list.includes(key)) list.push(key);
+  h.dailyReads[t] = list;
+  h.lastRead = { surah_no: s, ayah_no: a, name_en: nameEn };
+  if (list.length >= h.goal && h.lastGoalDate !== t) {
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yStr = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    h.streak = (h.lastGoalDate === yStr) ? h.streak + 1 : 1;
+    h.lastGoalDate = t;
+    if (!h.goalDates.includes(t)) h.goalDates.push(t);
+    hitGoalNow = true;
+  }
+  saveHabit(h);
+  renderHabitUI();
+  return { hitGoalNow, streak: h.streak, readToday: list.length, goal: h.goal };
+}
+
+function showCelebration(streak) {
+  $('#celTitle').textContent = `Day ${streak}`;
+  $('#celSub').textContent = `Alhamdulillah! Your streak is now ${streak} day${streak === 1 ? '' : 's'}.`;
+  $('#celebrateOverlay').classList.add('open');
+}
+$('#celCloseBtn').addEventListener('click', () => $('#celebrateOverlay').classList.remove('open'));
+
+// =========================================================================
+// Full-Screen One-Verse-At-A-Time Quranly Focus Reader
+// =========================================================================
+let frSurah = null;
+let frIndex = 0;
+let frSessionVerses = 0;
+let frSeconds = 0;
+let frTimerHandle = null;
+let frLangMode = 'both'; // both | en | ur
+
+function fmtTimer(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}m : ${s}s`;
+}
+
+window.openFocusReader = async (surahNo, ayahNo = 1) => {
+  const r = await fetch(`/api/surah/${surahNo}`);
+  frSurah = await r.json();
+  frIndex = Math.max(0, Math.min(frSurah.ayahs.length - 1, ayahNo - 1));
+  frSessionVerses = 0;
+  frSeconds = 0;
+  $('#frVersesCount').textContent = '0 verses';
+  $('#frTimer').textContent = '00m : 00s';
+  clearInterval(frTimerHandle);
+  frTimerHandle = setInterval(() => {
+    frSeconds++;
+    $('#frTimer').textContent = fmtTimer(frSeconds);
+  }, 1000);
+  renderFocusVerse();
+  $('#focusReader').classList.add('open');
+  $('#focusReader').setAttribute('aria-hidden', 'false');
+};
+
+function closeFocusReader() {
+  clearInterval(frTimerHandle);
+  $('#focusReader').classList.remove('open');
+  $('#focusReader').setAttribute('aria-hidden', 'true');
+  renderHabitUI();
+}
+$('#frCloseBtn').addEventListener('click', closeFocusReader);
+$('#frDoneBtn').addEventListener('click', closeFocusReader);
+$('#readQuranFocusBtn').addEventListener('click', () => {
+  const h = loadHabit();
+  openFocusReader(h.lastRead.surah_no, h.lastRead.ayah_no);
+});
+
+$('#frLangToggle').addEventListener('click', () => {
+  frLangMode = frLangMode === 'both' ? 'en' : (frLangMode === 'en' ? 'ur' : 'both');
+  $('#frLangToggle').textContent = frLangMode.toUpperCase();
+  renderFocusVerse();
+});
+
+function renderFocusVerse() {
+  if (!frSurah) return;
+  const a = frSurah.ayahs[frIndex];
+  const total = frSurah.ayahs.length;
+  const left = total - (frIndex + 1);
+  const h = loadHabit();
+  const readToday = (h.dailyReads[todayStr()] || []).length;
+  const pct = Math.min(100, Math.round((readToday / Math.max(h.goal, 1)) * 100));
+
+  $('#frBarFill').style.width = `${pct}%`;
+  $('#frGoalLeft').textContent = `${readToday}/${h.goal}`;
+  $('#frJuzMeta').textContent = `Juz ${a.juz} · ${left} left in Surah`;
+  $('#frPct').textContent = `${pct}%`;
+
+  $('#frSurahName').textContent = `${frSurah.surah_no}. ${frSurah.name_en}`;
+  $('#frSurahSub').textContent = `${a.ayah_no}/${total} · ${left} Verses left`;
+  $('#frArabic').textContent = a.text_uthmani;
+  $('#frTafsirSlot').innerHTML = '';
+  $('#frTafsirBtn').textContent = 'Read Tafsir';
+
+  const id = `Q:${a.surah_no}:${a.ayah_no}`;
+  const isFav = (h.favourites || []).includes(id);
+  const isBm = h.bookmarks.some(b => b.id === id);
+  $('#frFavBtn').textContent = isFav ? '♥' : '♡';
+  $('#frFavBtn').classList.toggle('fav', isFav);
+  $('#frBmBtn').textContent = isBm ? '★' : '☆';
+  $('#frBmBtn').classList.toggle('bm', isBm);
+
+  $('#frTrEn').style.display = (frLangMode === 'both' || frLangMode === 'en') ? 'block' : 'none';
+  $('#frTrUr').style.display = (frLangMode === 'both' || frLangMode === 'ur') ? 'block' : 'none';
+  $('#frTrEn').textContent = a.tr_en;
+  $('#frTrUr').textContent = a.tr_ur;
+
+  h.lastRead = { surah_no: a.surah_no, ayah_no: a.ayah_no, name_en: frSurah.name_en };
+  saveHabit(h);
+}
+
+async function stepFocus(delta) {
+  if (!frSurah) return;
+  const card = $('#frCard');
+  card.classList.add(delta > 0 ? 'slide-out' : 'slide-out-rev');
+
+  if (delta > 0) {
+    const cur = frSurah.ayahs[frIndex];
+    frSessionVerses++;
+    $('#frVersesCount').textContent = `${frSessionVerses} verse${frSessionVerses === 1 ? '' : 's'}`;
+    const res = markAyahReadInternal(cur.surah_no, cur.ayah_no, frSurah.name_en);
+    if (res.hitGoalNow) showCelebration(res.streak);
+  }
+
+  setTimeout(async () => {
+    const nextIdx = frIndex + delta;
+    if (nextIdx >= 0 && nextIdx < frSurah.ayahs.length) {
+      frIndex = nextIdx;
+      renderFocusVerse();
+    } else if (delta > 0 && frSurah.surah_no < 114) {
+      const r = await fetch(`/api/surah/${frSurah.surah_no + 1}`);
+      frSurah = await r.json();
+      frIndex = 0;
+      renderFocusVerse();
+    } else if (delta < 0 && frSurah.surah_no > 1) {
+      const r = await fetch(`/api/surah/${frSurah.surah_no - 1}`);
+      frSurah = await r.json();
+      frIndex = frSurah.ayahs.length - 1;
+      renderFocusVerse();
+    }
+    card.classList.remove('slide-out', 'slide-out-rev');
+  }, 190);
+}
+$('#frNextBtn').addEventListener('click', () => stepFocus(1));
+$('#frPrevBtn').addEventListener('click', () => stepFocus(-1));
+
+$('#frFavBtn').addEventListener('click', () => {
+  if (!frSurah) return;
+  const a = frSurah.ayahs[frIndex];
+  const id = `Q:${a.surah_no}:${a.ayah_no}`;
+  const h = loadHabit();
+  const favs = h.favourites || [];
+  const i = favs.indexOf(id);
+  if (i >= 0) favs.splice(i, 1); else favs.push(id);
+  h.favourites = favs;
+  saveHabit(h);
+  renderFocusVerse();
+});
+
+$('#frBmBtn').addEventListener('click', () => {
+  if (!frSurah) return;
+  const a = frSurah.ayahs[frIndex];
+  toggleBookmark($('#frBmBtn'), a.surah_no, a.ayah_no, frSurah.name_en, a.text_uthmani, a.tr_en, a.tr_ur);
+  renderFocusVerse();
+});
+
+$('#frTafsirBtn').addEventListener('click', async () => {
+  if (!frSurah) return;
+  const a = frSurah.ayahs[frIndex];
+  const slot = $('#frTafsirSlot');
+  if (slot.innerHTML) {
+    slot.innerHTML = '';
+    $('#frTafsirBtn').textContent = 'Read Tafsir';
+    return;
+  }
+  $('#frTafsirBtn').textContent = 'Loading...';
+  const r = await fetch(`/api/tafsir/${a.surah_no}/${a.ayah_no}?lang=en`);
+  const d = await r.json();
+  slot.innerHTML = d.items.length
+    ? `<div class="tafsir-drawer"><div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:var(--cyan);margin-bottom:6px">TAFSIR IBN KATHIR · ${a.surah_no}:${a.ayah_no}</div><div class="tr-en">${esc(d.items[0].translation_text.slice(0, 900))}…</div></div>`
+    : `<div class="tafsir-drawer">No Tafsir entry found.</div>`;
+  $('#frTafsirBtn').textContent = 'Hide Tafsir';
+});
+
+$('#frAskBtn').addEventListener('click', () => {
+  if (!frSurah) return;
+  const a = frSurah.ayahs[frIndex];
+  closeFocusReader();
+  $('.tab-btn[data-tab="ask"]').click();
+  askQuestion(`Explain Quran ${a.surah_no}:${a.ayah_no} using Tafsir Ibn Kathir.`);
+});
+
+$('#goalSelect').addEventListener('change', (e) => {
+  const h = loadHabit();
+  h.goal = Number(e.target.value) || 10;
+  saveHabit(h);
+  renderHabitUI();
+});
+
+$('#continueCard').addEventListener('click', () => {
+  const h = loadHabit();
+  openFocusReader(h.lastRead.surah_no, h.lastRead.ayah_no);
+});
+
+window.toggleReadAyah = (btn, s, a, nameEn) => {
+  const h = loadHabit();
+  const t = todayStr();
+  const key = `${s}:${a}`;
+  const list = h.dailyReads[t] || [];
+  const idx = list.indexOf(key);
+  if (idx >= 0) {
+    list.splice(idx, 1);
+    btn.classList.remove('done');
+    btn.textContent = '✓ Mark Read';
+  } else {
+    list.push(key);
+    btn.classList.add('done');
+    btn.textContent = '✓ Read Today';
+    h.lastRead = { surah_no: s, ayah_no: a, name_en: nameEn };
+    if (list.length >= h.goal && h.lastGoalDate !== t) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yStr = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+      h.streak = (h.lastGoalDate === yStr) ? h.streak + 1 : 1;
+      h.lastGoalDate = t;
+    }
+  }
+  h.dailyReads[t] = list;
+  saveHabit(h);
+  renderHabitUI();
+};
+
+window.toggleBookmark = (btn, s, a, nameEn, arText, trEn, trUr) => {
+  const h = loadHabit();
+  const id = `Q:${s}:${a}`;
+  const idx = h.bookmarks.findIndex(b => b.id === id);
+  if (idx >= 0) {
+    h.bookmarks.splice(idx, 1);
+    btn.classList.remove('saved');
+    btn.textContent = '☆ Bookmark';
+  } else {
+    h.bookmarks.unshift({ id, surah_no: s, ayah_no: a, name_en: nameEn, text_uthmani: arText, tr_en: trEn, tr_ur: trUr });
+    btn.classList.add('saved');
+    btn.textContent = '★ Saved';
+  }
+  saveHabit(h);
+  renderHabitUI();
+};
+
+$('#showBookmarksBtn').addEventListener('click', () => {
+  const h = loadHabit();
+  $('#backToSurahs').style.display = 'inline-block';
+  if (!h.bookmarks.length) {
+    $('#libContent').innerHTML = '<div class="empty-note">No saved bookmarks yet. Open any Surah and tap <strong>☆ Bookmark</strong> on a favorite verse.</div>';
+    return;
+  }
+  $('#libContent').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${
+    h.bookmarks.map(b => `
+      <article class="source-card card-quran">
+        <div class="card-head">
+          <span class="card-kind">Saved Bookmark · Surah ${esc(b.name_en)} ${b.surah_no}:${b.ayah_no}</span>
+          <span class="cite-chip">[${esc(b.id)}]</span>
+        </div>
+        <div class="arabic-quran" dir="rtl">${esc(b.text_uthmani)}</div>
+        <div class="tr-en">${esc(b.tr_en)}</div>
+        <div class="tr-ur" dir="rtl">${esc(b.tr_ur)}</div>
+        <div class="ayah-actions">
+          <button class="act-btn" onclick="openSurah(${b.surah_no})">Open Surah</button>
+          <button class="act-btn saved" onclick="removeBookmark('${esc(b.id)}')">★ Remove</button>
+        </div>
+      </article>
+    `).join('')
+  }</div>`;
+});
+
+window.removeBookmark = (id) => {
+  const h = loadHabit();
+  h.bookmarks = h.bookmarks.filter(b => b.id !== id);
+  saveHabit(h);
+  renderHabitUI();
+  $('#showBookmarksBtn').click();
+};
+
+async function loadDaily() {
+  try {
+    const r = await fetch('/api/daily');
+    const d = await r.json();
+    if (!d.ayah) return;
+    const a = d.ayah;
+    const card = $('#dailyCard');
+    card.style.display = 'block';
+    card.innerHTML = `
+      <div class="daily-head">
+        <span class="daily-label">✦ Daily Ayah · ${esc(d.date)}</span>
+        <span class="cite-chip">[Q:${a.surah_no}:${a.ayah_no}]</span>
+      </div>
+      <div class="arabic-quran" dir="rtl">${esc(a.text_uthmani)}</div>
+      <div class="tr-en">${esc(a.tr_en)}<div class="attr">— ${esc(a.attr_en)}</div></div>
+      <div class="tr-ur" dir="rtl">${esc(a.tr_ur)}<div class="attr">— ${esc(a.attr_ur)}</div></div>
+      <div class="ayah-actions">
+        <button class="act-btn" onclick="$('.tab-btn[data-tab=library]').click(); setTimeout(()=>openSurah(${a.surah_no}),120);">Open Surah ${esc(a.surah_name_en)}</button>
+        <button class="act-btn" onclick="askQuestion('Explain Quran ${a.surah_no}:${a.ayah_no} using Tafsir Ibn Kathir.')">Ask AI about this verse</button>
+      </div>
+    `;
+  } catch {}
+}
+
+// Sliding tab pill
+function updateTabPill() {
+  const active = $('.tab-btn.active');
+  const pill = $('#tabPill');
+  if (!active || !pill) return;
+  pill.style.width = active.offsetWidth + 'px';
+  pill.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+}
+window.addEventListener('resize', updateTabPill);
+
+let surahsCache = null;
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateTabPill();
+    const tab = btn.dataset.tab;
+    $$('.view').forEach(v => v.classList.remove('active'));
+    $(`#view-${tab}`).classList.add('active');
+    $('#dock').classList.toggle('hidden', tab !== 'ask');
+    if (tab === 'library' && !surahsCache) loadSurahs();
+  });
+});
+
+async function loadStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    $('#modelLabel').textContent = `${d.stats.quran_ayahs.toLocaleString()} ayahs · ${d.stats.hadith_entries.toLocaleString()} hadiths`;
+  } catch {
+    $('#modelLabel').textContent = 'Offline mode';
+  }
+}
+
+function renderInline(txt) {
+  let s = esc(txt);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  s = s.replace(/`([^`]+)`/g, '<span class="cite-chip">$1</span>');
+  s = s.replace(/\[((?:Q|H|T|S):[A-Za-z0-9_:-]+)\]/g, (_, id) =>
+    `<button type="button" class="cite-chip" onclick="focusCard('${id}')">[${id}]</button>`
+  );
+  return s;
+}
+
+function renderMarkdown(md) {
+  return md.split(/\n{2,}/).filter(Boolean).map(block => {
+    const clean = block.replace(/^#{1,4}\s+/gm, '');
+    return `<p>${renderInline(clean).replace(/\n/g, '<br>')}</p>`;
+  }).join('');
+}
+
+window.focusCard = (id) => {
+  const el = document.querySelector(`[data-cid="${CSS.escape(id)}"]`);
+  if (!el) return;
+  const drawer = el.closest('.sources-drawer');
+  if (drawer && !drawer.classList.contains('open')) {
+    drawer.classList.add('open');
+    const tog = drawer.previousElementSibling;
+    if (tog && tog.classList.contains('sources-toggle')) {
+      tog.textContent = tog.textContent.replace('Show', 'Hide');
+    }
+  }
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('highlight');
+  setTimeout(() => el.classList.remove('highlight'), 1800);
+};
+
+function buildSourceCard(item, idx=0) {
+  const clsMap = {
+    revelation: ['card-quran', 'Revelation · The Holy Quran'],
+    prophetic_narration: ['card-hadith', 'Prophetic Narration · Hadith'],
+    tafsir_interpretation: ['card-tafsir', 'Tafsir · Quranic Exegesis'],
+  };
+  const [cls, kind] = clsMap[item.epistemic_level] || ['card-tafsir', item.epistemic_level];
+  const grades = (item.gradings || []).map(g =>
+    `<span class="grade-badge">✓ ${esc(g.grade)} · ${esc(g.graded_by)}</span>`
+  ).join(' ');
+  const ar = item.arabic_text
+    ? `<div class="${item.epistemic_level === 'revelation' ? 'arabic-quran' : 'arabic-hadith'}" dir="rtl">${esc(item.arabic_text)}</div>`
+    : '';
+  const tr = item.translation_text
+    ? `<div class="${isRTL(item.translation_text) ? 'tr-ur' : 'tr-en'}" ${isRTL(item.translation_text) ? 'dir="rtl"' : ''}>${esc(item.translation_text)}${item.translator_attribution ? `<div class="attr">— ${esc(item.translator_attribution)}</div>` : ''}</div>`
+    : '';
+  return `
+    <article class="source-card ${cls}" data-cid="${esc(item.citation_id)}" style="animation-delay:${idx * 0.08}s">
+      <div class="card-head">
+        <span class="card-kind">${kind}</span>
+        <span class="card-ref">${esc(item.reference_label)} <span class="cite-chip">[${esc(item.citation_id)}]</span></span>
+      </div>
+      ${grades}
+      ${ar}
+      ${tr}
+    </article>
+  `;
+}
+
+// Ask AI streaming handler
+let busy = false;
+async function askQuestion(query) {
+  if (!query.trim() || busy) return;
+  busy = true;
+  $('#sendBtn').disabled = true;
+  $('#hero').style.display = 'none';
+
+  const thread = $('#thread');
+  const u = document.createElement('div');
+  u.className = 'msg-user' + (isRTL(query) ? ' rtl' : '');
+  u.textContent = query;
+  thread.appendChild(u);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-ai';
+  const stage = document.createElement('div');
+  stage.className = 'stage-bar';
+  stage.innerHTML = `<span class="spinner"></span><span>Searching verified library...</span>`;
+  wrap.appendChild(stage);
+
+  const ansCard = document.createElement('div');
+  ansCard.className = 'answer-card';
+  ansCard.style.display = 'none';
+  ansCard.innerHTML = `
+    <div class="verify-badge verify-stream">● Generating · Verifying on finish</div>
+    <div class="answer-body"></div>
+    <div class="telemetry" style="display:none"></div>
+  `;
+  // Show clean AI answer FIRST; put source cards in a sleek collapsible drawer below!
+  wrap.appendChild(ansCard);
+
+  const srcToggle = document.createElement('button');
+  srcToggle.type = 'button';
+  srcToggle.className = 'sources-toggle';
+  srcToggle.style.display = 'none';
+
+  const cardsWrap = document.createElement('div');
+  cardsWrap.className = 'sources-drawer';
+  srcToggle.addEventListener('click', () => {
+    const open = cardsWrap.classList.toggle('open');
+    srcToggle.textContent = srcToggle.textContent.replace(open ? 'Show' : 'Hide', open ? 'Hide' : 'Show');
+  });
+
+  wrap.appendChild(srcToggle);
+  wrap.appendChild(cardsWrap);
+  thread.appendChild(wrap);
+  u.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  let rawTokens = '';
+  try {
+    const resp = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query }),
+    });
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let eventName = 'message';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const parts = buf.split('\n\n');
+      buf = parts.pop() || '';
+      for (const chunk of parts) {
+        let dataLine = '';
+        for (const line of chunk.split('\n')) {
+          if (line.startsWith('event:')) eventName = line.slice(6).trim();
+          else if (line.startsWith('data:')) dataLine += line.slice(5).trim();
+        }
+        if (!dataLine) continue;
+        const payload = JSON.parse(dataLine);
+
+        if (eventName === 'status') {
+          stage.querySelector('span:last-child').textContent = payload.message;
+        } else if (eventName === 'sources') {
+          const list = payload.items || [];
+          cardsWrap.innerHTML = list.map((it, i) => buildSourceCard(it, i)).join('');
+          if (list.length > 0) {
+            const startCollapsed = payload.collapsed === true;
+            cardsWrap.classList.toggle('open', !startCollapsed);
+            srcToggle.style.display = 'inline-flex';
+            srcToggle.textContent = `${startCollapsed ? 'Show' : 'Hide'} Verified Sources (${list.length})`;
+          }
+        } else if (eventName === 'token') {
+          ansCard.style.display = 'block';
+          rawTokens += payload.text;
+          const body = ansCard.querySelector('.answer-body');
+          body.className = 'answer-body' + (isRTL(rawTokens) ? ' rtl' : '');
+          body.innerHTML = renderMarkdown(rawTokens.replace(/<think>[\s\S]*?<\/think>/g, '')) + '<span class="cursor"></span>';
+        } else if (eventName === 'done') {
+          stage.remove();
+          ansCard.style.display = 'block';
+          const v = payload.verification;
+          const badge = ansCard.querySelector('.verify-badge');
+          if (v.abstained) {
+            badge.className = 'verify-badge verify-abstain';
+            badge.textContent = 'Abstained — Insufficient Evidence';
+          } else if (v.passed) {
+            badge.className = 'verify-badge verify-ok';
+            badge.textContent = '✓ Verified by Evidence Integrity Engine';
+          } else {
+            badge.className = 'verify-badge verify-blocked';
+            badge.textContent = 'Blocked — Verification Failed';
+          }
+          const body = ansCard.querySelector('.answer-body');
+          body.className = 'answer-body' + (isRTL(payload.answer_text) ? ' rtl' : '');
+          body.innerHTML = renderMarkdown(payload.answer_text);
+
+          const tel = ansCard.querySelector('.telemetry');
+          tel.style.display = 'flex';
+          tel.innerHTML = `
+            <span><strong>Model:</strong> ${esc(payload.model)}</span>
+            <span><strong>Quran:</strong> ${v.quran_quotes_verified}/${v.quran_quotes_checked}</span>
+            <span><strong>Hadith Grades OK:</strong> ${v.hadith_gradings_preserved}</span>
+            <span><strong>Speed:</strong> ${payload.decode_tps} tok/s</span>
+            <span><strong>Time:</strong> ${payload.latency_s}s</span>
+            <span><strong>RAM:</strong> ${payload.peak_ram_gb} GB</span>
+          `;
+        } else if (eventName === 'error') {
+          stage.innerHTML = `<span style="color:var(--red)">Error: ${esc(payload.message)}</span>`;
+        }
+      }
+    }
+  } catch (err) {
+    stage.innerHTML = `<span style="color:var(--red)">Connection error: ${esc(err.message)}</span>`;
+  } finally {
+    busy = false;
+    $('#sendBtn').disabled = false;
+  }
+}
+
+$('#askForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#askInput').value.trim();
+  if (!v) return;
+  $('#askInput').value = '';
+  askQuestion(v);
+});
+
+$$('.chip').forEach(c => c.addEventListener('click', () => askQuestion(c.dataset.q)));
+
+// LIBRARY VIEW (instant quran.com-style browsing)
+async function loadSurahs() {
+  const c = $('#libContent');
+  c.innerHTML = '<div class="empty-note">Loading 114 Surahs...</div>';
+  const r = await fetch('/api/surahs');
+  surahsCache = await r.json();
+  showSurahGrid();
+}
+
+function showSurahGrid() {
+  $('#backToSurahs').style.display = 'none';
+  $('#libContent').innerHTML = `<div class="surah-grid">${
+    surahsCache.map(s => `
+      <div class="surah-tile" onclick="openSurah(${s.surah_no})">
+        <div class="surah-num">${s.surah_no}</div>
+        <div class="surah-meta">
+          <div class="surah-en">${esc(s.surah_name_en)}</div>
+          <div class="surah-sub">${s.revelation_type} · ${s.ayah_count} ayahs</div>
+        </div>
+        <div class="surah-ar">${esc(s.surah_name_ar)}</div>
+      </div>
+    `).join('')
+  }</div>`;
+}
+
+$('#backToSurahs').addEventListener('click', showSurahGrid);
+
+window.openSurah = async (num) => {
+  $('#backToSurahs').style.display = 'inline-block';
+  const c = $('#libContent');
+  c.innerHTML = '<div class="empty-note">Opening Surah...</div>';
+  const r = await fetch(`/api/surah/${num}`);
+  const d = await r.json();
+  const h = loadHabit();
+  h.lastRead = { surah_no: d.surah_no, ayah_no: 1, name_en: d.name_en };
+  saveHabit(h);
+  renderHabitUI();
+  const readSet = new Set(h.dailyReads[todayStr()] || []);
+  const bmSet = new Set(h.bookmarks.map(b => b.id));
+  c.innerHTML = `
+    <div class="surah-reader-head">
+      <div class="ar-title">${esc(d.name_ar)}</div>
+      <div style="font-size:1.15rem;font-weight:700">${d.surah_no}. ${esc(d.name_en)}</div>
+      <div style="font-size:0.8rem;color:var(--muted)">${d.revelation_type} · ${d.ayahs.length} Ayahs</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      ${d.ayahs.map(a => {
+        const isRead = readSet.has(`${a.surah_no}:${a.ayah_no}`);
+        const isSaved = bmSet.has(`Q:${a.surah_no}:${a.ayah_no}`);
+        return `
+        <article class="source-card card-quran">
+          <div class="card-head">
+            <span class="card-kind">Quran ${a.surah_no}:${a.ayah_no} · Juz ${a.juz}</span>
+            <span class="cite-chip">[Q:${a.surah_no}:${a.ayah_no}]</span>
+          </div>
+          <div class="arabic-quran" dir="rtl">${esc(a.text_uthmani)}</div>
+          <div class="tr-en">${esc(a.tr_en)}<div class="attr">— ${esc(a.attr_en)}</div></div>
+          <div class="tr-ur" dir="rtl">${esc(a.tr_ur)}<div class="attr">— ${esc(a.attr_ur)}</div></div>
+          <div class="ayah-actions">
+            <button class="act-btn ${isRead ? 'done' : ''}" onclick="toggleReadAyah(this, ${a.surah_no}, ${a.ayah_no}, ${JSON.stringify(d.name_en).replace(/"/g, '&quot;')})">${isRead ? '✓ Read Today' : '✓ Mark Read'}</button>
+            <button class="act-btn ${isSaved ? 'saved' : ''}" onclick="toggleBookmark(this, ${a.surah_no}, ${a.ayah_no}, ${JSON.stringify(d.name_en).replace(/"/g, '&quot;')}, ${JSON.stringify(a.text_uthmani).replace(/"/g, '&quot;')}, ${JSON.stringify(a.tr_en).replace(/"/g, '&quot;')}, ${JSON.stringify(a.tr_ur).replace(/"/g, '&quot;')})">${isSaved ? '★ Saved' : '☆ Bookmark'}</button>
+            <button class="tafsir-toggle" style="margin-top:0" onclick="toggleTafsir(this, ${a.surah_no}, ${a.ayah_no})">Read Tafsir Ibn Kathir</button>
+          </div>
+          <div class="tafsir-slot"></div>
+        </article>
+      `;}).join('')}
+    </div>
+  `;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.toggleTafsir = async (btn, s, a) => {
+  const slot = btn.nextElementSibling;
+  if (slot.innerHTML) {
+    slot.innerHTML = '';
+    btn.textContent = 'Read Tafsir Ibn Kathir';
+    return;
+  }
+  btn.textContent = 'Loading...';
+  const r = await fetch(`/api/tafsir/${s}/${a}?lang=en`);
+  const d = await r.json();
+  if (!d.items.length) {
+    slot.innerHTML = '<div class="tafsir-drawer">No Tafsir entry found.</div>';
+  } else {
+    const t = d.items[0];
+    slot.innerHTML = `
+      <div class="tafsir-drawer">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:var(--cyan);margin-bottom:6px">TAFSIR IBN KATHIR · ${s}:${a}</div>
+        <div class="tr-en">${esc(t.translation_text.slice(0, 1400))}${t.translation_text.length > 1400 ? '…' : ''}</div>
+      </div>
+    `;
+  }
+  btn.textContent = 'Hide Tafsir Ibn Kathir';
+};
+
+$('#libSearchForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const q = $('#libSearchInput').value.trim();
+  if (!q) return;
+  $('#backToSurahs').style.display = 'inline-block';
+  const c = $('#libContent');
+  c.innerHTML = '<div class="empty-note">Searching verified library...</div>';
+  const r = await fetch(`/api/lookup?q=${encodeURIComponent(q)}&lang=en`);
+  const d = await r.json();
+  if (!d.items.length) {
+    c.innerHTML = '<div class="empty-note">No exact matches found. Try <code>2:255</code>, <code>bukhari 1</code>, or <code>fasting</code>.</div>';
+    return;
+  }
+  c.innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">${
+    d.items.map((it, i) => buildSourceCard(it, i)).join('')
+  }</div>`;
+});
+</script>
+</body>
+</html>

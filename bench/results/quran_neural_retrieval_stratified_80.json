@@ -1,0 +1,128 @@
+{
+  "mode": "stratified",
+  "indexed_ayahs": 80,
+  "embedding_model": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+  "embedding_dim": 1024,
+  "index_build_s": 0.0,
+  "index_size_mb": 0.31,
+  "embedding_server_peak_ram_gb": 0.956,
+  "modes": {
+    "F_qwen3_emb_faiss_only": {
+      "recall_at_1": 0.767,
+      "recall_at_5": 0.933,
+      "recall_at_10": 0.933,
+      "mrr_at_10": 0.839,
+      "avg_latency_ms": 754.56,
+      "by_category": {
+        "exact_ref": {
+          "count": 4,
+          "recall_at_1": 0.0,
+          "recall_at_5": 0.5,
+          "mrr_at_10": 0.208
+        },
+        "ar_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "en_lexical": {
+          "count": 6,
+          "recall_at_1": 0.833,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.889
+        },
+        "ur_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "cross_lingual_semantic": {
+          "count": 8,
+          "recall_at_1": 0.75,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.875
+        }
+      }
+    },
+    "G_hybrid_exact_fts5_qwen3_no_rerank": {
+      "recall_at_1": 0.833,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.9,
+      "avg_latency_ms": 641.97,
+      "by_category": {
+        "exact_ref": {
+          "count": 4,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "ar_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "en_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "ur_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "cross_lingual_semantic": {
+          "count": 8,
+          "recall_at_1": 0.375,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.625
+        }
+      }
+    },
+    "H_hybrid_exact_fts5_qwen3_lexical_rerank": {
+      "recall_at_1": 0.833,
+      "recall_at_5": 0.833,
+      "recall_at_10": 0.833,
+      "mrr_at_10": 0.833,
+      "avg_latency_ms": 705.02,
+      "by_category": {
+        "exact_ref": {
+          "count": 4,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "ar_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "en_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "ur_lexical": {
+          "count": 6,
+          "recall_at_1": 1.0,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "cross_lingual_semantic": {
+          "count": 8,
+          "recall_at_1": 0.375,
+          "recall_at_5": 0.375,
+          "mrr_at_10": 0.375
+        }
+      }
+    }
+  }
+}
